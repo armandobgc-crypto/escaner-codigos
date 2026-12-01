@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escáner de códigos</title>
 <style>
-  body { font-family: system-ui, Arial, sans-serif; margin: 0; padding: 12px; background: #f4f6f8; color: #222; }
-  h1 { font-size: 20px; margin: 4px 0 12px; }
-  video { width: 100%; max-height: 260px; background: #000; border-radius: 8px; }
-  label { display: block; font-weight: 600; margin-top: 10px; font-size: 15px; }
-  input, select, textarea { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px; border: 1px solid #bbb; border-radius: 8px; margin-top: 4px; background: #fff; }
-  button { width: 100%; font-size: 18px; padding: 12px; border: 0; border-radius: 8px; background: #1565c0; color: #fff; margin-top: 12px; }
-  button.sec { background: #607d8b; }
-  button:disabled { opacity: 0.6; }
-  #msg { margin-top: 12px; font-size: 16px; min-height: 22px; font-weight: 600; word-break: break-word; }
-  .ok { color: #2e7d32; }
-  .err { color: #c62828; }
-  details { margin-top: 16px; background: #fff; padding: 8px 12px; border-radius: 8px; }
-  summary { font-weight: 600; padding: 6px 0; }
+body { font-family: system-ui, Arial, sans-serif; margin: 0; padding: 12px; background: #f4f6f8; color: #222; }
+h1 { font-size: 20px; margin: 4px 0 12px; }
+video { width: 100%; max-height: 260px; background: #000; border-radius: 8px; }
+label { display: block; font-weight: 600; margin-top: 10px; font-size: 15px; }
+input, select, textarea { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px; border: 1px solid #bbb; border-radius: 8px; margin-top: 4px; background: #fff; }
+button { width: 100%; font-size: 18px; padding: 12px; border: 0; border-radius: 8px; background: #1565c0; color: #fff; margin-top: 12px; }
+button.sec { background: #607d8b; }
+button:disabled { opacity: 0.6; }
+#msg { margin-top: 12px; font-size: 16px; min-height: 22px; font-weight: 600; word-break: break-word; }
+.ok { color: #2e7d32; }
+.err { color: #c62828; }
+details { margin-top: 16px; background: #fff; padding: 8px 12px; border-radius: 8px; }
+summary { font-weight: 600; padding: 6px 0; }
 </style>
 </head>
 <body>
@@ -31,15 +31,15 @@
 
 <label for="formato">Formato</label>
 <select id="formato">
-  <option value="">(manual)</option>
-  <option value="EAN-13">EAN-13</option>
-  <option value="Code 128">Code 128</option>
+<option value="">(manual)</option>
+<option value="EAN-13">EAN-13</option>
+<option value="Code 128">Code 128</option>
 </select>
 
 <label for="tipo">Tipo</label>
 <select id="tipo">
-  <option value="Bodega">Bodega</option>
-  <option value="Medidor">Medidor</option>
+<option value="Bodega">Bodega</option>
+<option value="Medidor">Medidor</option>
 </select>
 
 <label for="cantidad">Cantidad o lectura</label>
@@ -55,132 +55,132 @@
 <div id="msg"></div>
 
 <details id="cfg">
-  <summary>Configuración</summary>
-  <label for="url">URL del script (termina en /exec)</label>
-  <input id="url" type="url" autocomplete="off">
-  <label for="token">Token</label>
-  <input id="token" type="password" autocomplete="off">
-  <button id="btnCfg" class="sec">Guardar configuración</button>
+<summary>Configuración</summary>
+<label for="url">URL del script (termina en /exec)</label>
+<input id="url" type="url" autocomplete="off">
+<label for="token">Token</label>
+<input id="token" type="password" autocomplete="off">
+<button id="btnCfg" class="sec">Guardar configuración</button>
 </details>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-  const el = id => document.getElementById(id);
-  let controls = null;
+const el = id => document.getElementById(id);
+let controls = null;
 
-  function mostrar(texto, clase) {
-    const m = el('msg');
-    m.textContent = texto;
-    m.className = clase || '';
+function mostrar(texto, clase) {
+  const m = el('msg');
+  m.textContent = texto;
+  m.className = clase || '';
+}
+
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbwbIt4kx5zFzq12jyGY4Oq99UgsVxSFUf1jXfioH68DG08mWOhBAbg-v5DfXZlCk128/exec';
+const TOKEN_APP = 'Xk9vT2qLw7pRz4mN8cYb3HdJ6sF1gQe';
+
+function leerCfg() {
+  return { url: URL_SCRIPT, token: TOKEN_APP };
+}
+
+function cargarCfg() {
+  const c = leerCfg();
+  el('url').value = c.url;
+  el('token').value = c.token;
+  if (!c.url || !c.token) el('cfg').open = true;
+}
+
+el('btnCfg').addEventListener('click', () => {
+  localStorage.setItem('escaner_url', el('url').value.trim());
+  localStorage.setItem('escaner_token', el('token').value.trim());
+  mostrar('Configuración guardada', 'ok');
+});
+
+function detenerEscaneo() {
+  if (controls) {
+    try { controls.stop(); } catch (e) {}
+    controls = null;
   }
+}
 
-  function leerCfg() {
-    return {
-      url: localStorage.getItem('escaner_url') || '',
-      token: localStorage.getItem('escaner_token') || ''
-    };
+function iniciarEscaneo() {
+  if (!window.ZXing) {
+    mostrar('No se cargó el lector de códigos. Revisa tu conexión.', 'err');
+    return;
   }
-
-  function cargarCfg() {
-    const c = leerCfg();
-    el('url').value = c.url;
-    el('token').value = c.token;
-    if (!c.url || !c.token) el('cfg').open = true;
-  }
-
-  el('btnCfg').addEventListener('click', () => {
-    localStorage.setItem('escaner_url', el('url').value.trim());
-    localStorage.setItem('escaner_token', el('token').value.trim());
-    mostrar('Configuración guardada', 'ok');
-  });
-
-  function detenerEscaneo() {
-    if (controls) {
-      try { controls.stop(); } catch (e) {}
-      controls = null;
-    }
-  }
-
-  function iniciarEscaneo() {
-    if (!window.ZXing) {
-      mostrar('No se cargó el lector de códigos. Revisa tu conexión.', 'err');
-      return;
-    }
-    detenerEscaneo();
-    const hints = new Map();
-    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.CODE_128]);
-    const reader = new ZXing.BrowserMultiFormatReader(hints);
-    mostrar('Apunta la cámara al código…', '');
-    reader.decodeFromConstraints(
-      { video: { facingMode: { ideal: 'environment' } } },
-      el('video'),
-      (res) => {
-        if (res) {
-          const texto = res.getText();
-          const f = res.getBarcodeFormat();
-          el('codigo').value = texto;
-          el('formato').value = f === ZXing.BarcodeFormat.EAN_13 ? 'EAN-13' : (f === ZXing.BarcodeFormat.CODE_128 ? 'Code 128' : '');
-          if (navigator.vibrate) navigator.vibrate(120);
-          detenerEscaneo();
-          mostrar('Código leído: ' + texto, 'ok');
-        }
+  detenerEscaneo();
+  const hints = new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.CODE_128]);
+  const reader = new ZXing.BrowserMultiFormatReader(hints);
+  mostrar('Apunta la cámara al código…', '');
+  reader.decodeFromConstraints(
+    { video: { facingMode: { ideal: 'environment' } } },
+    el('video'),
+    (res) => {
+      if (res) {
+        const texto = res.getText();
+        const f = res.getBarcodeFormat();
+        el('codigo').value = texto;
+        el('formato').value = f === ZXing.BarcodeFormat.EAN_13 ? 'EAN-13' : (f === ZXing.BarcodeFormat.CODE_128 ? 'Code 128' : '');
+        if (navigator.vibrate) navigator.vibrate(120);
+        detenerEscaneo();
+        mostrar('Código leído: ' + texto, 'ok');
       }
-    ).then(c => { controls = c; })
-     .catch(e => mostrar('No se pudo abrir la cámara: ' + e, 'err'));
+    }
+  ).then(c => { controls = c; })
+   .catch(e => mostrar('No se pudo abrir la cámara: ' + e, 'err'));
+}
+
+el('btnScan').addEventListener('click', iniciarEscaneo);
+
+async function guardar() {
+  const codigo = el('codigo').value.trim();
+  if (!codigo) { mostrar('Falta el código', 'err'); return; }
+
+  const c = leerCfg();
+  if (!c.url || !c.token) {
+    mostrar('Primero configura la URL y el token', 'err');
+    el('cfg').open = true;
+    return;
   }
 
-  el('btnScan').addEventListener('click', iniciarEscaneo);
+  const payload = {
+    token: c.token,
+    hoja: 'Escaneos',
+    tipo: el('tipo').value,
+    codigo: codigo,
+    formato: el('formato').value,
+    cantidad: el('cantidad').value.trim(),
+    usuario: el('usuario').value.trim(),
+    notas: el('notas').value.trim()
+  };
 
-  async function guardar() {
-    const codigo = el('codigo').value.trim();
-    if (!codigo) { mostrar('Falta el código', 'err'); return; }
-
-    const c = leerCfg();
-    if (!c.url || !c.token) {
-      mostrar('Primero configura la URL y el token', 'err');
-      el('cfg').open = true;
-      return;
+  const btn = el('btnGuardar');
+  btn.disabled = true;
+  mostrar('Guardando…', '');
+  try {
+    const r = await fetch(c.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (j.ok) {
+      mostrar('Guardado ✓', 'ok');
+      el('codigo').value = '';
+      el('formato').value = '';
+      el('cantidad').value = '';
+      el('notas').value = '';
+    } else {
+      mostrar('Error: ' + (j.error || 'desconocido'), 'err');
     }
-
-    const payload = {
-      token: c.token,
-      hoja: 'Escaneos',
-      tipo: el('tipo').value,
-      codigo: codigo,
-      formato: el('formato').value,
-      cantidad: el('cantidad').value.trim(),
-      usuario: el('usuario').value.trim(),
-      notas: el('notas').value.trim()
-    };
-
-    const btn = el('btnGuardar');
-    btn.disabled = true;
-    mostrar('Guardando…', '');
-    try {
-      const r = await fetch(c.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const j = await r.json();
-      if (j.ok) {
-        mostrar('Guardado ✓', 'ok');
-        el('codigo').value = '';
-        el('formato').value = '';
-        el('cantidad').value = '';
-        el('notas').value = '';
-      } else {
-        mostrar('Error: ' + (j.error || 'desconocido'), 'err');
-      }
-    } catch (e) {
-      mostrar('No se pudo enviar: ' + e, 'err');
-    } finally {
-      btn.disabled = false;
-    }
+  } catch (e) {
+    mostrar('No se pudo enviar: ' + e, 'err');
+  } finally {
+    btn.disabled = false;
   }
+}
 
-  el('btnGuardar').addEventListener('click', guardar);
-  cargarCfg();
+el('btnGuardar').addEventListener('click', guardar);
+cargarCfg();
 </script>
 </body>
 </html>
